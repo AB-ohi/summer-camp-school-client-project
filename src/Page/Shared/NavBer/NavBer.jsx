@@ -1,124 +1,195 @@
-import { useContext } from "react";
-import { Link } from "react-router-dom";
+import { useContext, useState } from "react";
+import { Link, NavLink } from "react-router-dom";
 import { AuthContext } from "../../../provider/AuthProvider";
 import useAdmin from "../../../Hooks/useAdmin";
 import useInstructors from "../../../Hooks/useInstructors";
+import { Menu, X, ChevronDown, LogOut } from "lucide-react";
 
 const NavBer = () => {
   const { user, logOut } = useContext(AuthContext);
   const [isAdmin] = useAdmin();
   const [isInstructors] = useInstructors();
+  const [mobileMenu, setMobileMenu] = useState(false);
 
-  const handelLogout = () => {
-    logOut()
-      .then(() => {})
-      .catch((error) => console.log(error));
-  };
-  const NavList = (
-    <>
-      <li>
-        <Link to="/">Home</Link>
-      </li>
-      <li>
-        <Link to="/instructors">Instructors</Link>
-      </li>
-      <li>
-        <Link to="/classes">Classes</Link>
-      </li>
-      {isAdmin ? (
-        <li>
-          <Link to="/dashboard/manageUsers">Dashboard</Link>
-        </li>
-      ) : isInstructors? (
-        <li>
-          <Link to="/dashboard/addClasses">Dashboard</Link>
-        </li>
-      ):(
-        <li>
-          <Link to="/dashboard/mySelectedClass">Dashboard</Link>
-        </li>
-      )
-    }
+  // const handleLogout = () => {
+  //   logOut()
+  //     .then(() => setMobileMenu(false))
+  //     .catch((error) => console.log(error));
+  // };
 
-      <li>
-        {user ? (
-          <>
-            <Link onClick={handelLogout}>Log out</Link>
-          </>
-        ) : (
-          <>
-            <Link to="/login">Login</Link>
-          </>
-        )}
-      </li>
-    </>
-  );
+  const dashboardPath = isAdmin
+    ? "/dashboard/manageUsers"
+    : isInstructors
+    ? "/dashboard/addClasses"
+    : "/dashboard/mySelectedClass";
+
+  const navLinks = [
+    { name: "Home", path: "/" },
+    { name: "Instructors", path: "/instructors" },
+    { name: "Classes", path: "/classes" },
+  ];
+
+  const linkClass = ({ isActive }) =>
+    `text-[14px] font-medium tracking-wide transition-colors duration-200 ${
+      isActive
+        ? "text-[#B66A43]"
+        : "text-[#35404A] hover:text-[#B66A43]"
+    }`;
+
   return (
-    <div>
-      <div>
-        <div className="navbar fixed z-10 text-black  max-w-screen-xl">
-          <div className="navbar-start">
-            <div className="dropdown">
-              <label tabIndex={0} className="btn btn-ghost lg:hidden">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-5 w-5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M4 6h16M4 12h8m-8 6h16"
-                  />
-                </svg>
-              </label>
-              <ul
-                tabIndex={0}
-                className="menu sm:text-black menu-compact dropdown-content mt-3 p-2 shadow bg-base-100 rounded-box w-52"
+    <header className="fixed top-0 left-0 w-full z-50 bg-[#F9F8F4]/95 backdrop-blur-md border-b border-[#E9E5DC]">
+      <div className="max-w-7xl mx-auto px-5 lg:px-10">
+        <nav className="h-[82px] flex items-center justify-between">
+
+          {/* Brand */}
+          <Link
+            to="/"
+            className="flex items-center shrink-0"
+            onClick={() => setMobileMenu(false)}
+          >
+            <img
+              src="https://i.ibb.co/0X4M8TP/Mesa-de-trabajo-1-copia-2x.png"
+              alt="Music Academy"
+              className="w-[105px] object-contain"
+            />
+          </Link>
+
+          {/* Desktop Navigation */}
+          <div className="hidden lg:flex items-center gap-10">
+            {navLinks.map((item) => (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                end={item.path === "/"}
+                className={linkClass}
               >
-                {NavList}
-              </ul>
-            </div>
-            <Link to="/" className="normal-case text-xl flex flex-col">
-              <img
-                className="w-[100px]"
-                src="https://i.ibb.co/0X4M8TP/Mesa-de-trabajo-1-copia-2x.png"
-                alt=""
-              />
-            </Link>
+                {item.name}
+              </NavLink>
+            ))}
+
+            {user && (
+              <NavLink to={dashboardPath} className={linkClass}>
+                Dashboard
+              </NavLink>
+            )}
           </div>
-          <div className="navbar-center hidden lg:flex">
-            <ul className="menu menu-horizontal px-1">{NavList}</ul>
-          </div>
-          <div className="navbar-end">
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-3">
-                {user ? (
-                  <>
-                    <p>{user?.displayName}</p>
-                  </>
-                ) : (
-                  <></>
-                )}
-                <div className="w-10 rounded-full">
-                  {user?.photoURL ? (
-                    <img className="rounded-full" src={user?.photoURL}></img>
-                  ) : (
-                    <img
-                      className="rounded-full"
-                      src="https://img.freepik.com/free-vector/businessman-character-avatar-isolated_24877-60111.jpg?t=st=1686584225~exp=1686584825~hmac=70a7550a10bbe9778624df199308012584f0cecf7108f928892d9ef30ac93d8a"
-                    />
-                  )}
+
+          {/* Desktop User Area */}
+          <div className="hidden lg:flex items-center gap-5">
+            {user ? (
+              <>
+                <div className="flex items-center gap-3">
+                  <div className="text-right">
+                    <p className="text-sm font-semibold text-[#202A33]">
+                      {user.displayName || "Student"}
+                    </p>
+                    <p className="text-[11px] text-[#85877F]">
+                      Welcome back
+                    </p>
+                  </div>
+
+                  <img
+                    src={
+                      user.photoURL ||
+                      "https://img.freepik.com/free-vector/businessman-character-avatar-isolated_24877-60111.jpg"
+                    }
+                    alt="User profile"
+                    className="w-10 h-10 rounded-full object-cover border border-[#E9E5DC]"
+                  />
                 </div>
-              </div>
+{/* 
+                <button
+                  onClick={handleLogout}
+                  className="text-sm font-medium text-[#6B7075] hover:text-[#B66A43] transition-colors"
+                >
+                  Log out
+                </button> */}
+              </>
+            ) : (
+              <Link
+                to="/login"
+                className="bg-[#253746] hover:bg-[#B66A43] text-white px-7 py-3 text-sm font-medium transition-colors duration-300"
+              >
+                Sign in
+              </Link>
+            )}
+          </div>
+
+          {/* Mobile Menu Button */}
+          <button
+            onClick={() => setMobileMenu(!mobileMenu)}
+            className="lg:hidden w-10 h-10 flex items-center justify-center text-[#253746]"
+            aria-label="Toggle navigation"
+            aria-expanded={mobileMenu}
+          >
+            {mobileMenu ? <X size={23} /> : <Menu size={23} />}
+          </button>
+        </nav>
+
+        {/* Mobile Navigation */}
+        {mobileMenu && (
+          <div className="lg:hidden border-t border-[#E9E5DC] py-5 bg-[#F9F8F4]">
+            <div className="flex flex-col gap-5">
+              {navLinks.map((item) => (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  end={item.path === "/"}
+                  onClick={() => setMobileMenu(false)}
+                  className={linkClass}
+                >
+                  {item.name}
+                </NavLink>
+              ))}
+
+              {user ? (
+                <>
+                  <NavLink
+                    to={dashboardPath}
+                    onClick={() => setMobileMenu(false)}
+                    className={linkClass}
+                  >
+                    Dashboard
+                  </NavLink>
+
+                  <div className="border-t border-[#E9E5DC] pt-4 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={
+                          user.photoURL ||
+                          "https://img.freepik.com/free-vector/businessman-character-avatar-isolated_24877-60111.jpg"
+                        }
+                        alt="Profile"
+                        className="w-9 h-9 rounded-full object-cover"
+                      />
+                      <span className="text-sm font-medium text-[#253746]">
+                        {user.displayName || "Student"}
+                      </span>
+                    </div>
+
+                    <button
+                      onClick={handleLogout}
+                      className="flex items-center gap-2 text-sm text-[#B66A43]"
+                    >
+                      <LogOut size={16} />
+                      Log out
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <Link
+                  to="/login"
+                  onClick={() => setMobileMenu(false)}
+                  className="bg-[#253746] text-white text-center py-3 text-sm font-medium"
+                >
+                  Sign in
+                </Link>
+              )}
             </div>
           </div>
-        </div>
+        )}
       </div>
-    </div>
+    </header>
   );
 };
 
