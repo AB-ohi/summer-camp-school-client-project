@@ -56,18 +56,21 @@ const AuthProvider = ({ children }) => {
     }
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, currentUser => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
-      console.log("current user", currentUser);
-      if(currentUser){
-        axios.post('https://summer-camp-school-server-project-ab-ohi.vercel.app/jwt', {email: currentUser.email})
-        .then(data =>{
-          localStorage.setItem('access-token',data.data.token)
-          setLoading(false);
-        })
-      }
-      else{
+      if (!currentUser) {
         localStorage.removeItem('access-token')
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const response = await axios.post('https://summer-camp-school-server-project-ab-ohi.vercel.app/jwt', { email: currentUser.email });
+        if (response.data.token) localStorage.setItem('access-token', response.data.token);
+      } catch (error) {
+        localStorage.removeItem('access-token');
+        console.error('Could not refresh the access token:', error);
+      } finally {
         setLoading(false);
       }
     });

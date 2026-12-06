@@ -31,13 +31,14 @@ const SignUp = () => {
 
     createUser(data.email, data.password)
       .then(({ user }) => updateUserProfile(data.name, data.photoURL).then(() => user))
-      .then((user) => {
+      .then(async (user) => {
         const saveUser = { name: data.name, email: data.email, image: data.photoURL };
-        return fetch("https://summer-camp-school-server-project-ab-ohi.vercel.app/users", {
+        await fetch("https://summer-camp-school-server-project-ab-ohi.vercel.app/users", {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify(saveUser),
-        }).then(() => user);
+        });
+        return user;
       })
       .then((user) => {
         Swal.fire({ icon: "success", title: "Account created!", text: "Welcome to Melody Music Academy.", showConfirmButton: false, timer: 1500 });

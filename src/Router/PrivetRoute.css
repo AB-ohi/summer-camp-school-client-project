@@ -1,0 +1,15 @@
+.private-route-loading { display: grid; min-height: 100vh; place-items: center; box-sizing: border-box; padding: 24px; background: radial-gradient(ellipse at 50% 35%, #fff 0%, #f5f7fb 70%); color: #1d2b45; }
+.private-loading-card { display: flex; width: min(100%, 360px); flex-direction: column; align-items: center; padding: 38px 34px 32px; border: 1px solid #e8ebf1; border-radius: 18px; background: rgba(255,255,255,.9); box-shadow: 0 18px 60px rgba(33,47,76,.09); text-align: center; }
+.private-loading-brand { display: flex; align-items: center; gap: 8px; color: #345b9d; font-size: 11px; font-weight: 850; letter-spacing: .18em; }
+.private-loading-animation { display: flex; height: 58px; align-items: center; justify-content: center; gap: 5px; margin: 28px 0 17px; }
+.private-loading-animation i { display: block; width: 5px; height: 18px; border-radius: 5px; background: #6f8cbd; animation: private-wave 900ms ease-in-out infinite; }
+.private-loading-animation i:nth-child(2), .private-loading-animation i:nth-child(4) { animation-delay: 130ms; }
+.private-loading-animation i:nth-child(3) { animation-delay: 260ms; }
+.private-loading-animation i:nth-child(5) { animation-delay: 390ms; }
+.private-loading-card h1 { margin: 0; color: #23334e; font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
+.private-loading-card p { margin: 7px 0 0; color: #8893a4; font-size: 11px; }
+.private-loading-track { width: min(100%, 220px); height: 3px; overflow: hidden; margin-top: 24px; border-radius: 4px; background: #e9eef7; }
+.private-loading-track span { display: block; width: 38%; height: 100%; border-radius: inherit; background: #345b9d; animation: private-progress 1.5s ease-in-out infinite; }
+@keyframes private-wave { 0%, 100% { height: 16px; opacity: .55; } 50% { height: 42px; opacity: 1; } }
+@keyframes private-progress { 0% { transform: translateX(-110%); } 100% { transform: translateX(370%); } }
+@media (prefers-reduced-motion: reduce) { .private-loading-animation i, .private-loading-track span { animation: none; } .private-loading-animation i:nth-child(3) { height: 34px; } }

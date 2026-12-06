@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import useInstructors from '../Hooks/useInstructors';
-import { useLocation } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { AuthContext } from '../provider/AuthProvider';
 
 const InstructorRout = ({children}) => {

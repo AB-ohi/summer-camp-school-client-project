@@ -11,11 +11,12 @@ const NavBer = () => {
   const [isInstructors] = useInstructors();
   const [mobileMenu, setMobileMenu] = useState(false);
 
-  // const handleLogout = () => {
-  //   logOut()
-  //     .then(() => setMobileMenu(false))
-  //     .catch((error) => console.log(error));
-  // };
+  const handleLogout = () => {
+    logOut()
+      .then(() => setMobileMenu(false))
+      .catch((error) => console.error("Could not log out:", error));
+  };
+
 
   const dashboardPath = isAdmin
     ? "/dashboard/manageUsers"
@@ -97,13 +98,6 @@ const NavBer = () => {
                     className="w-10 h-10 rounded-full object-cover border border-[#E9E5DC]"
                   />
                 </div>
-{/* 
-                <button
-                  onClick={handleLogout}
-                  className="text-sm font-medium text-[#6B7075] hover:text-[#B66A43] transition-colors"
-                >
-                  Log out
-                </button> */}
               </>
             ) : (
               <Link

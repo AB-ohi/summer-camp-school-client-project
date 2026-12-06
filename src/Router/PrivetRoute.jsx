@@ -1,26 +1,32 @@
 import { useContext } from "react";
-import { Link, Navigate, useLocation } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
+import { AudioLines } from "lucide-react";
 import { AuthContext } from "../provider/AuthProvider";
+import "./PrivetRoute.css";
 
-const PrivetRoute = ({children}) => {
-    const { user,loading } = useContext(AuthContext);
-    const location = useLocation()
-    if(loading){
-      return <div className="flex justify-center mt-[60px]">
-        {user?<span className=" m-auto loading loading-dots loading-lg"></span>:
-          <div className="text-center">
-          <span className=" m-auto loading loading-dots loading-lg"></span>
-          <p>login to proceed !!  <Link to="/login" className="text-blue-600">Login Now</Link></p>
-          <img className="w-2/3 m-auto" src="https://i.ibb.co/tzXC21Y/Artboard-1-2x.png" alt="" />
+const PrivetRoute = ({ children }) => {
+  const { user, loading } = useContext(AuthContext);
+  const location = useLocation();
+
+  if (loading) {
+    return (
+      <main className="private-route-loading" role="status" aria-live="polite">
+        <div className="private-loading-card">
+          <div className="private-loading-brand"><AudioLines size={22} /><span>MELODY</span></div>
+          <div className="private-loading-animation" aria-hidden="true">
+            <i /><i /><i /><i /><i />
           </div>
-        }
+          <h1>Getting your space ready</h1>
+          <p>Securely checking your sign-in...</p>
+          <div className="private-loading-track" aria-hidden="true"><span /></div>
+        </div>
+      </main>
+    );
+  }
 
-      </div>
-    }
-    if (user) {
-      return children;
-    }
-    return<Navigate to="/login" state={{from: location}} replace></Navigate>
+  if (user) return children;
+
+  return <Navigate to="/login" state={{ from: location }} replace />;
 };
 
 export default PrivetRoute;
