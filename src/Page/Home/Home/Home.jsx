@@ -2,15 +2,18 @@ import Banner from "../Banner/Banner";
 import Benefits from "../Benefits/Benefits";
 import PopularInstructors from "../PopularInstructors/PopularInstructors";
 import TopClass from "../TopClass/TopClass";
+import "./Home.css";
 
 const Home = () => {
     return (
-        <div>
+        <main className="home-page">
             <Banner></Banner>
-            <TopClass></TopClass>
-            <PopularInstructors></PopularInstructors>
-            <Benefits></Benefits>
-        </div>
+            <div className="home-content">
+                <TopClass></TopClass>
+                <PopularInstructors></PopularInstructors>
+                <Benefits></Benefits>
+            </div>
+        </main>
     );
 };
 

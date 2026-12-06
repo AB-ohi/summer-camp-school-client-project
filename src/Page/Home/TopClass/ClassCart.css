@@ -1,5 +1,20 @@
-.bg-img{
-    background-image: url('https://i.ibb.co/3TL0b0K/Artboard-123-2x.png');
-    background-repeat: no-repeat;
-    background-size: cover;
+.home-classes { position: relative; }
+.home-class-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.home-class-card { overflow: hidden; border: 1px solid #e8ebf1; border-radius: 15px; background: #fff; box-shadow: 0 12px 36px rgba(33,47,76,.065); transition: transform .2s ease, box-shadow .2s ease; }
+.home-class-card:hover { transform: translateY(-4px); box-shadow: 0 18px 42px rgba(33,47,76,.12); }
+.home-class-image { position: relative; height: 220px; overflow: hidden; background: #edf3ff; }
+.home-class-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+.home-class-card:hover .home-class-image img { transform: scale(1.04); }
+.home-class-image > span { position: absolute; top: 13px; left: 13px; padding: 7px 10px; border-radius: 20px; background: rgba(255,255,255,.92); color: #345b9d; font-size: 10px; font-weight: 750; }
+.home-class-info { padding: 19px 18px 17px; }
+.home-class-info h3 { margin: 0 0 8px; color: #1d2b45; font-size: 17px; font-weight: 700; }
+.home-class-info p { min-height: 62px; margin: 0; color: #7b879a; font-size: 12px; line-height: 1.7; }
+.home-class-meta { display: flex; min-height: 20px; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid #edf0f4; color: #8490a2; font-size: 11px; }
+.home-class-meta strong { color: #345b9d; font-size: 13px; }
+.home-loading, .home-empty { padding: 30px; border: 1px dashed #d9e0ec; border-radius: 14px; color: #748097; text-align: center; }
+@media (max-width: 950px) { .home-class-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) {
+  .home-class-grid { grid-template-columns: 1fr; gap: 15px; }
+  .home-class-image { height: 230px; }
+  .home-class-info p { min-height: 0; }
 }

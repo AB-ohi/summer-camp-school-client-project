@@ -1,32 +1,28 @@
-import React from "react";
 import useClasses from "../../../Hooks/useClasses";
-import SectionTitle from "../../Shared/SectionTitle/SectionTitle";
 import ClassCart from "./ClassCart";
-import './ClassCart.css'
+import "./ClassCart.css";
 
 const TopClass = () => {
-  const [classes] = useClasses("");
-  console.log(classes);
-  const TopClass = classes.filter((cls) => cls.category === "popular");
-  console.log(TopClass);
+  const [classes, loading] = useClasses("");
+  const popularClasses = classes.filter((cls) => cls.category === "popular");
 
   return (
-    <div className="mt-24">
-      <SectionTitle
-      Heading="Top Class"
-      ></SectionTitle>
-      <div>
-        <div className="card md:grid grid-cols-2 bg-fixed bg-[rgba(6, 77, 136, 0.541] bg-img shadow-xl">
-      {TopClass.map((cls) => (
-        <ClassCart
-        key = {cls._id}
-        cls = {cls}
-        ></ClassCart>
-      ))}
+    <section className="home-classes home-section">
+      <div className="home-section-heading">
+        <span>START PLAYING</span>
+        <h2>Find a class that moves you</h2>
+        <p>Explore some of the music classes our students love most.</p>
       </div>
-      </div>
-      <div className="card w-96 shadow-xl image-full"></div>
-    </div>
+      {loading ? (
+        <div className="home-loading" role="status">Finding your next class…</div>
+      ) : popularClasses.length ? (
+        <div className="home-class-grid">
+          {popularClasses.slice(0, 4).map((cls) => <ClassCart key={cls._id} cls={cls} />)}
+        </div>
+      ) : (
+        <p className="home-empty">Popular classes will appear here soon.</p>
+      )}
+    </section>
   );
 };
 

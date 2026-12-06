@@ -1,26 +1,36 @@
-import React from "react";
-import SectionTitle from "../../Shared/SectionTitle/SectionTitle";
 import useTopIns from "../../../Hooks/useTopIns";
-import './Ins.css'
-//
+import "./Ins.css";
+
 const PopularInstructors = () => {
-  const [ins] = useTopIns("");
-  console.log("ins", ins);
-  const TopIns = ins.filter((ins) => ins.category === "popular");
-  console.log("topIns", TopIns);
+  const [instructors, loading] = useTopIns("");
+  const popularInstructors = instructors.filter((instructor) => instructor.category === "popular");
+
   return (
-    <div className="mb-6 mt-24">
-      <SectionTitle Heading={"Popular Instructors"}></SectionTitle>
-      <div className="md:grid m-auto gap-24 grid-cols-3">
-        
-        {TopIns.map((topIn) => (
-          <div className="NameVisibility">
-          <img className="h-[400px] w-[500px] top-ins-img" src={topIn.image}/>
-          <p className="text-2xl text-center">{topIn.name}</p>
-          </div>
-        ))}
+    <section className="home-instructors home-section">
+      <div className="home-section-heading">
+        <span>LEARN FROM THE BEST</span>
+        <h2>Meet your music guides</h2>
+        <p>Passionate teachers ready to help you find your sound and reach your goals.</p>
       </div>
-    </div>
+      {loading ? (
+        <div className="home-loading" role="status">Loading instructors...</div>
+      ) : popularInstructors.length ? (
+        <div className="instructor-grid">
+          {popularInstructors.slice(0, 3).map((instructor) => (
+            <article className="instructor-card" key={instructor._id}>
+              <div className="instructor-image"><img src={instructor.image} alt={instructor.name} loading="lazy" /></div>
+              <div className="instructor-info">
+                <span>MELODY INSTRUCTOR</span>
+                <h3>{instructor.name}</h3>
+                <p>Here to make learning music inspiring, welcoming, and fun.</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <p className="home-empty">Our featured instructors will be here soon.</p>
+      )}
+    </section>
   );
 };
 

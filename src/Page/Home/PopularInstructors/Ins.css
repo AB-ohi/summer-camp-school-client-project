@@ -1,9 +1,20 @@
-.top-ins-img{
-    border-radius: 6px;
-    transition: 0.5s;
+.home-instructors { padding-top: 88px; padding-bottom: 95px; }
+.instructor-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.instructor-card { overflow: hidden; border: 1px solid #e8ebf1; border-radius: 16px; background: #fff; box-shadow: 0 12px 36px rgba(33,47,76,.065); transition: transform .2s ease, box-shadow .2s ease; }
+.instructor-card:hover { transform: translateY(-4px); box-shadow: 0 18px 42px rgba(33,47,76,.12); }
+.instructor-image { height: 330px; overflow: hidden; background: #edf3ff; }
+.instructor-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+.instructor-card:hover .instructor-image img { transform: scale(1.04); }
+.instructor-info { padding: 19px 21px 22px; }
+.instructor-info > span { color: #5875ad; font-size: 9px; font-weight: 800; letter-spacing: .16em; }
+.instructor-info h3 { margin: 8px 0 6px; color: #1d2b45; font-family: Georgia, "Times New Roman", serif; font-size: 23px; font-weight: 500; }
+.instructor-info p { margin: 0; color: #7b879a; font-size: 12px; line-height: 1.7; }
+@media (max-width: 760px) {
+  .home-instructors { padding-top: 62px; padding-bottom: 68px; }
+  .instructor-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+  .instructor-image { height: 280px; }
 }
-.top-ins-img:hover{
-    border-radius: 20px;
-    box-shadow: 9px 10px 35px 2px rgba(9,181,224,0.62);
+@media (max-width: 520px) {
+  .instructor-grid { grid-template-columns: 1fr; }
+  .instructor-image { height: 340px; }
 }
-

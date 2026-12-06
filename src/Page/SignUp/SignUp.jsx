@@ -1,180 +1,111 @@
-import { Link,useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import "../Login/Login.css";
+import "./SignUp.css";
 import { useForm } from "react-hook-form";
 import { useContext, useState } from "react";
 import SocialLogin from "../Login/SocialLogin";
 import Swal from "sweetalert2";
 import { reload } from "firebase/auth";
 import { AuthContext } from "../../provider/AuthProvider";
+
 const SignUp = () => {
-  const {
-    register,handleSubmit,
-  } = useForm();
-  const { createUser,updateUserProfile } = useContext(AuthContext);
+  const { register, handleSubmit } = useForm();
+  const { createUser, updateUserProfile } = useContext(AuthContext);
   const [passwordError, setPasswordError] = useState("");
   const location = useLocation();
   const navigate = useNavigate();
+  const from = location.state?.from?.pathname || "/";
 
-  const from = location.state?.from?.pathname || '/'
-
-
-  const onSubmit = (data) =>{
-    console.log(data)
-    if (data.email.trim() === "" || data.password.trim() === "") {
-      return Swal.fire({
-        icon: "error",
-        title: "Email and password cannot be empty",
-        showConfirmButton: false,
-        timer: 1500,
-      });
-    }
+  const onSubmit = (data) => {
+    setPasswordError("");
     if (data.password !== data.confirmPassword) {
-      return Swal.fire({
-        icon: "error",
-        title: "Passwords do not match",
-        showConfirmButton: false,
-        timer: 1500,
-      });
+      setPasswordError("Your passwords do not match.");
+      return;
     }
-    const passwordRegex =
-    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/;
-  if (!passwordRegex.test(data.password)) {
-    setPasswordError(
-      "Password must be at least 6 characters long, contain a capital letter, and a special character."
-    );
-    return Swal.fire({
-      
-      icon: "error",
-      title:
-        "Password must be at least 6 characters long, contain a capital letter, and a special character.",
-      showConfirmButton: false,
-      timer: 1500,
-    });
-  }
+
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/;
+    if (!passwordRegex.test(data.password)) {
+      setPasswordError("Use at least 6 characters, including an uppercase letter, a number, and a special character.");
+      return;
+    }
+
     createUser(data.email, data.password)
-    .then(result =>{
-      const loggedUser = result.user;
-      console.log(loggedUser)
-      Swal.fire({
-        icon: 'success',
-        title: 'Login Success!!',
-        showConfirmButton: false,
-        timer: 1500
+      .then(({ user }) => updateUserProfile(data.name, data.photoURL).then(() => user))
+      .then((user) => {
+        const saveUser = { name: data.name, email: data.email, image: data.photoURL };
+        return fetch("https://summer-camp-school-server-project-ab-ohi.vercel.app/users", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(saveUser),
+        }).then(() => user);
       })
-      updateUserProfile(data.name, data.photoURL)
-      .then(()=>{
-        const saveUser = {name: data.name, email: data.email, image:data.photoURL}
-        fetch("https://summer-camp-school-server-project-ab-ohi.vercel.app/users",{
-          method:"POST",
-          headers:{
-            'content-type':'application/json'
-          },
-          body:JSON.stringify(saveUser)
-        })
-        navigate()
-        reload()
+      .then((user) => {
+        Swal.fire({ icon: "success", title: "Account created!", text: "Welcome to Melody Music Academy.", showConfirmButton: false, timer: 1500 });
+        navigate(from, { replace: true });
+        reload(user);
       })
-    })
+      .catch((error) => {
+        Swal.fire({ icon: "error", title: "Could not create account", text: error.message });
+      });
   };
 
   return (
-    <div className="md:grid items-end gap-6 grid-cols-2 login-bg w-full mb-4">
-      <div className="md:w-full bottom-0  pt-20">
-        <img
-          className="rounded-2xl"
-          src="https://i.ibb.co/VmvhF9R/9-2x.png"
-          alt=""
-        />
-      </div>
-      <div className="md:w-full m-auto pt-20">
-        <div className="flex items-center">
-          <img
-            className="w-8"
-            src="https://i.ibb.co/pb7sgpd/Artboard-1-2x.png"
-            alt=""
-          />
-          <h1 className="form-heder">Melody Music Academy</h1>
-        </div>
-        <p className="text-[#898D93] mt-2">
-          Welcome, Please create to your account.
-        </p>
-        <SocialLogin></SocialLogin>
-        <div className="divider text-blue-600 w-2/3 m-auto">
-          
-          Create Your Account
-        </div>
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <div className="form-control">
-            <label className="label">
-              <span className="label-text">Name</span>
-            </label>
-            <input
-              type="text"
-              placeholder="email"
-              className="input input-bordered"
-              {...register("name")}
-              />
+    <main className="login-page signup-page">
+      <section className="login-shell signup-shell">
+        <aside className="login-visual">
+          <div className="login-visual-top">
+            <img src="https://i.ibb.co/pb7sgpd/Artboard-1-2x.png" alt="" />
+            <span>Melody Music Academy</span>
           </div>
-          <div className="form-control">
-            <label className="label">
-              <span className="label-text">Email</span>
-            </label>
-            <input
-              type="text"
-              placeholder="email"
-              className="input input-bordered"
-              {...register("email")}
-            />
+          <div className="login-visual-copy">
+            <span className="login-eyebrow">YOUR MUSIC JOURNEY BEGINS</span>
+            <h1>Find your rhythm. Make it yours.</h1>
+            <p>Build your skills, discover your sound, and grow with a community that loves music.</p>
           </div>
-          <div className="form-control">
-            <label className="label">
-              <span className="label-text">Password</span>
-            </label>
-            <input
-              type="password"
-              placeholder="password"
-              className="input input-bordered"
-              {...register("password")}
-            />
+          <img className="login-illustration" src="https://i.ibb.co/VmvhF9R/9-2x.png" alt="Illustration of a musician playing guitar" />
+          <span className="login-visual-note">A little practice. A lot of music.</span>
+        </aside>
+
+        <section className="login-form-side signup-form-side">
+          <div className="login-form-wrap signup-form-wrap">
+            <div className="login-mobile-brand">
+              <img src="https://i.ibb.co/pb7sgpd/Artboard-1-2x.png" alt="" />
+              <span>Melody Music Academy</span>
+            </div>
+            <div className="login-heading signup-heading">
+              <span className="login-eyebrow">A NEW CHAPTER STARTS HERE</span>
+              <h2>Create your account</h2>
+              <p>Join Melody and start making room for music.</p>
+            </div>
+
+            <SocialLogin className="login-google" />
+            <div className="login-divider"><span>or create an account with email</span></div>
+
+            <form onSubmit={handleSubmit(onSubmit)} className="login-form signup-form">
+              <label htmlFor="signup-name">Full name</label>
+              <input id="signup-name" type="text" placeholder="Your name" autoComplete="name" required {...register("name")} />
+
+              <label htmlFor="signup-email">Email address</label>
+              <input id="signup-email" type="email" placeholder="you@example.com" autoComplete="email" required {...register("email")} />
+
+              <label htmlFor="signup-password">Password</label>
+              <input id="signup-password" type="password" placeholder="Create a password" autoComplete="new-password" required {...register("password")} />
+
+              <label htmlFor="signup-confirm-password">Confirm password</label>
+              <input id="signup-confirm-password" type="password" placeholder="Enter your password again" autoComplete="new-password" required {...register("confirmPassword")} />
+
+              <label htmlFor="signup-photo">Profile photo URL <span className="signup-optional">Optional</span></label>
+              <input id="signup-photo" type="url" placeholder="https://example.com/photo.jpg" {...register("photoURL")} />
+              {passwordError && <p className="signup-error" role="alert">{passwordError}</p>}
+
+              <button type="submit" className="login-submit">Create account <span aria-hidden="true">→</span></button>
+            </form>
+
+            <p className="login-register">Already have an account? <Link to="/login">Sign in</Link></p>
           </div>
-          <div className="form-control">
-            <label className="label">
-              <span className="label-text">Confirm Password</span>
-            </label>
-            <input
-              type="password"
-              name="confirmPassword"
-              placeholder="Confirm Password"
-              className="input input-bordered"
-              {...register("confirmPassword")}
-            />
-          </div>
-          {passwordError && (
-            <p className="text-red-500 text-sm mb-4">{passwordError}</p>
-          )}
-          <div className="form-control">
-            <label className="label">
-              <span className="label-text">Photo URL</span>
-            </label>
-            <input
-              type="text"
-              placeholder="Photo URL"
-              className="input input-bordered"
-              {...register("photoURL")}
-            />
-          </div>
-          <div className="form-control mt-6">
-            <button className="btn btn-primary">Login</button>
-          </div>
-        </form>
-        <p>
-          already have an account
-          <Link to="/login">
-            <span className="text-blue-600">Login Now!!</span>
-          </Link>
-        </p>
-      </div>
-    </div>
+        </section>
+      </section>
+    </main>
   );
 };
 

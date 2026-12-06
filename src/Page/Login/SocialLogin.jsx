@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { reload } from "firebase/auth";
 import { AuthContext } from "../../provider/AuthProvider";
 
-const SocialLogin = () => {
+const SocialLogin = ({ className = "btn btn-outline btn-primary w-full md:my-[60px]" }) => {
     const {googleSingIn} = useContext(AuthContext);
     const navigate = useNavigate();
     const location = useLocation();
@@ -34,7 +34,7 @@ const SocialLogin = () => {
     }
     return (
         <div>
-            <button onClick={HandelGoogleSingIn} className="btn btn-outline btn-primary w-full md:my-[60px]"><img className="w-[20px]" src="https://i.ibb.co/hYh0gXW/google-logo-9808.png" alt="" /> Log in with Google</button>
+            <button type="button" onClick={HandelGoogleSingIn} className={className}><img src="https://i.ibb.co/hYh0gXW/google-logo-9808.png" alt="" /> Continue with Google</button>
         </div>
     );
 };

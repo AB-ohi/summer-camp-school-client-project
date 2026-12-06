@@ -1,0 +1,26 @@
+.home-benefits { padding-bottom: 110px; }
+.home-section-heading { max-width: 650px; margin: 0 auto 46px; text-align: center; }
+.home-section-heading > span { color: #5875ad; font-size: 10px; font-weight: 800; letter-spacing: .17em; }
+.home-section-heading h2 { margin: 12px 0 10px; color: #1d2b45; font-family: Georgia, "Times New Roman", serif; font-size: clamp(30px, 4vw, 42px); font-weight: 500; line-height: 1.18; }
+.home-section-heading p { margin: 0; color: #748097; font-size: 14px; line-height: 1.75; }
+.benefits-list { display: grid; gap: 26px; }
+.benefit-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); min-height: 330px; overflow: hidden; border: 1px solid #e8ebf1; border-radius: 18px; background: #fff; box-shadow: 0 12px 38px rgba(33,47,76,.055); }
+.benefit-row:nth-child(even) { grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); }
+.benefit-row:nth-child(even) .benefit-image-wrap { order: 2; }
+.benefit-image-wrap { position: relative; min-height: 300px; overflow: hidden; background: #edf3ff; }
+.benefit-image-wrap img { width: 100%; height: 100%; min-height: 300px; object-fit: cover; transition: transform .45s ease; }
+.benefit-row:hover .benefit-image-wrap img { transform: scale(1.035); }
+.benefit-image-wrap > span { position: absolute; bottom: 18px; left: 18px; padding: 8px 12px; border: 1px solid rgba(255,255,255,.65); border-radius: 30px; background: rgba(255,255,255,.9); color: #345b9d; font-size: 11px; font-weight: 700; }
+.benefit-copy { display: flex; flex-direction: column; justify-content: center; padding: 44px clamp(28px, 6vw, 74px); }
+.benefit-number { color: #6b86bb; font-size: 11px; font-weight: 800; letter-spacing: .16em; }
+.benefit-copy h3 { margin: 13px 0 12px; color: #1d2b45; font-family: Georgia, "Times New Roman", serif; font-size: clamp(25px, 3vw, 34px); font-weight: 500; }
+.benefit-copy p { max-width: 420px; margin: 0; color: #748097; font-size: 14px; line-height: 1.85; }
+@media (max-width: 680px) {
+  .home-benefits { padding-bottom: 68px; }
+  .home-section-heading { margin-bottom: 28px; }
+  .benefits-list { gap: 16px; }
+  .benefit-row, .benefit-row:nth-child(even) { grid-template-columns: 1fr; }
+  .benefit-row:nth-child(even) .benefit-image-wrap { order: 0; }
+  .benefit-image-wrap, .benefit-image-wrap img { min-height: 230px; height: 230px; }
+  .benefit-copy { padding: 25px 24px 28px; }
+}

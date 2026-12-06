@@ -1,0 +1,7 @@
+.home-page { min-height: 100vh; padding-bottom: 1px; background: #fff; }
+.home-content { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+.home-section { padding-top: 86px; }
+@media (max-width: 640px) {
+  .home-content { width: calc(100% - 32px); }
+  .home-section { padding-top: 60px; }
+}

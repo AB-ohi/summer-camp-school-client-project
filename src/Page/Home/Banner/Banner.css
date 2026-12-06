@@ -1,0 +1,14 @@
+.home-banner { width: min(1440px, 100%); margin: 28px auto 0; padding: 0 24px; box-sizing: border-box; }
+.home-banner-swiper { overflow: hidden; border-radius: 24px; background: #edf3ff; box-shadow: 0 20px 55px rgba(33, 47, 76, 0.12); }
+.home-banner-swiper .swiper-slide { display: grid; min-height: 320px; place-items: center; }
+.home-banner-swiper .swiper-slide img { display: block; width: 100%; height: clamp(320px, 48vw, 590px); object-fit: cover; }
+.home-banner-swiper .swiper-button-prev, .home-banner-swiper .swiper-button-next { width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,.9); color: #345b9d; box-shadow: 0 5px 20px rgba(24,34,56,.12); }
+.home-banner-swiper .swiper-button-prev::after, .home-banner-swiper .swiper-button-next::after { font-size: 14px; font-weight: 800; }
+.home-banner-swiper .swiper-pagination-bullet { width: 7px; height: 7px; background: #fff; opacity: .7; }
+.home-banner-swiper .swiper-pagination-bullet-active { width: 22px; border-radius: 8px; background: #345b9d; opacity: 1; }
+@media (max-width: 640px) {
+  .home-banner { margin-top: 12px; padding: 0 14px; }
+  .home-banner-swiper { border-radius: 14px; }
+  .home-banner-swiper .swiper-slide, .home-banner-swiper .swiper-slide img { min-height: 250px; height: 58vw; }
+  .home-banner-swiper .swiper-button-prev, .home-banner-swiper .swiper-button-next { width: 34px; height: 34px; }
+}

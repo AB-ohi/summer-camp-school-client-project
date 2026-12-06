@@ -1,22 +1,18 @@
-const ClassCart = ({cls}) => {
-    return (
-        <div>
-            <div>
-            <figure className="px-10 pt-10">
-              <img
-                src={cls.image}
-                alt="Shoes"
-                className="rounded-xl w-[500px] h-[350px]"
-              />
-            </figure>
-            <div className="card-body items-center text-center">
-              <h2 className="card-title">{cls.name}</h2>
-              <p>If a dog chews shoes whose shoes does he choose?</p>
-              
-            </div>
-            </div>
-        </div>
-    );
-};
+const ClassCart = ({ cls }) => (
+  <article className="home-class-card">
+    <div className="home-class-image">
+      <img src={cls.image} alt={`${cls.name} class`} loading="lazy" />
+      <span>Popular class</span>
+    </div>
+    <div className="home-class-info">
+      <h3>{cls.name}</h3>
+      <p>Discover the joy of learning, practicing, and playing music with supportive instructors.</p>
+      <div className="home-class-meta">
+        {(cls.instructorName || cls.instructor) && <span>By {cls.instructorName || cls.instructor}</span>}
+        {cls.price != null && <strong>${cls.price}</strong>}
+      </div>
+    </div>
+  </article>
+);
 
 export default ClassCart;
