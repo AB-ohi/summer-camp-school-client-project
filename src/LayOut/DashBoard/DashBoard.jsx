@@ -8,6 +8,7 @@ import {
   GraduationCap,
   House,
   Library,
+  LogOut,
   Menu,
   Plus,
   Users,
@@ -21,8 +22,14 @@ import "./DashBoard.css";
 const Dashboard = () => {
   const [isAdmin] = useAdmin();
   const [isInstructor] = useInstructors();
-  const { user } = useContext(AuthContext);
+  const { user, logOut } = useContext(AuthContext);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const handleLogout = () => {
+    logOut()
+      .then(() => setSidebarOpen(false))
+      .catch((error) => console.error("Could not log out:", error));
+  };
 
   const role = isAdmin ? "Administrator" : isInstructor ? "Instructor" : "Student";
   const studentLinks = [
@@ -99,6 +106,10 @@ const Dashboard = () => {
 
         <div className="dashboard-sidebar-footer">
           <div className="dashboard-footer-note"><span>♪</span><p>Keep learning.<br /><strong>Keep playing.</strong></p></div>
+          <button type="button" onClick={handleLogout} className="dashboard-logout">
+            <LogOut size={17} strokeWidth={1.8} aria-hidden="true" />
+            <span>Log out</span>
+          </button>
           <small>MELODY MUSIC ACADEMY</small>
         </div>
       </aside>

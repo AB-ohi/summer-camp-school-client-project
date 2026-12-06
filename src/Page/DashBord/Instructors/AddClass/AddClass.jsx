@@ -1,162 +1,133 @@
+import { useContext, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import SectionTitle from "../../../Shared/SectionTitle/SectionTitle";
-import { FaMusic, FaUtensils } from "react-icons/fa";
-import { useContext } from "react";
-import useAxiosSecure from "../../../../Hooks/useAxiosSecure/useAxiosSecure";
+import { DollarSign, ImagePlus, Music2, Users } from "lucide-react";
 import Swal from "sweetalert2";
-import { reload } from "firebase/auth";
-import './AddClass.css'
 import { AuthContext } from "../../../../provider/AuthProvider";
-const img_hosting_token = import.meta.env.VITE__Image_Upload_token;
+import "./AddClass.css";
+
+const imageHostingToken = import.meta.env.VITE__Image_Upload_token;
+const imageHostingUrl = `https://api.imgbb.com/1/upload?key=${imageHostingToken}`;
 
 const AddClass = () => {
-  const [axiosSecure] = useAxiosSecure();
   const { user } = useContext(AuthContext);
-  const { register, handleSubmit, reset } = useForm();
-  const img_hosting_url = `https://api.imgbb.com/1/upload?key=${img_hosting_token}`;
-  const onSubmit = (data) => {
-    console.log(data);
-    console.log(data);
-    const formData = new FormData();
-    formData.append("image", data.image[0]);
-    fetch(img_hosting_url, {
-      method: "POST",
-      body: formData,
-    })
-      .then((res) => res.json())
-      .then((imgResponse) => {
-        console.log(imgResponse);
-        if (imgResponse.success) {
-          const imgURL = imgResponse.data.display_url;
-          const { price, name, instructor, email } = data;
-          const newItem = {
-            name,
-            price: parseFloat(price),
-            image: imgURL,
-            instructor,
-            email,
-          };
-          console.log(newItem);
-          fetch("https://summer-camp-school-server-project-ab-ohi.vercel.app/classes", {
-            method: "POST",
-            headers:{
-              'content-type':'application/json'
-          },
-            body: JSON.stringify(newItem),
-          })
-            .then((res) => res.json())
-            .then((data) => {
-              console.log(data)
-              if (data.insertedId) {
-                reload()
-                Swal.fire({
-                  title: "success",
-                  text: "Do you want to continue",
-                  icon: "submit",
-                  confirmButtonText: "Cool",
-                });
-              }
-            });
-        }
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { register, handleSubmit, reset, watch, formState: { errors } } = useForm();
+  const selectedImage = watch("image")?.[0];
+  const [imagePreview, setImagePreview] = useState("");
+
+  useEffect(() => {
+    if (!selectedImage) {
+      setImagePreview("");
+      return undefined;
+    }
+    const previewUrl = URL.createObjectURL(selectedImage);
+    setImagePreview(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [selectedImage]);
+
+  const onSubmit = async (data) => {
+    setIsSubmitting(true);
+    try {
+      const formData = new FormData();
+      formData.append("image", data.image[0]);
+      const imageResponse = await fetch(imageHostingUrl, { method: "POST", body: formData });
+      const imageResult = await imageResponse.json();
+      if (!imageResponse.ok || !imageResult.success) throw new Error("The class image could not be uploaded. Please try again.");
+
+      const newClass = {
+        name: data.name.trim(),
+        price: Number(data.price),
+        seats: Number(data.seats),
+        image: imageResult.data.display_url,
+        instructor: user?.displayName || "",
+        email: user?.email || "",
+      };
+      const response = await fetch("https://summer-camp-school-server-project-ab-ohi.vercel.app/classes", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(newClass),
       });
+      const result = await response.json();
+      if (!response.ok || !result.insertedId) throw new Error(result.message || "The class could not be added. Please try again.");
+
+      reset();
+      await Swal.fire({ icon: "success", title: "Class submitted", text: "Your new class has been added successfully.", confirmButtonColor: "#345b9d" });
+    } catch (error) {
+      Swal.fire({ icon: "error", title: "Could not add class", text: error.message, confirmButtonColor: "#345b9d" });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
+
   return (
-    <div className="w-full  ">
-      <SectionTitle Heading="Add A Nwe Class"></SectionTitle>
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        className="rounded-2xl m-[70px] p-[50px] add-class-bg"
-      >
-        <div className="md:flex w-full gap-6">
-          <div className="w-1/2">
-            <label className="label">
-              <span className="label-text font-semibold text-black">
-                Class Name<span className="text-red-700">*</span>
-              </span>
-            </label>
-            <input
-              type="text"
-              placeholder="Class name"
-              class="input text-black input-bordered w-full bg-white"
-              {...register("name", { required: true, maxLength: 120 })}
-            />
+    <section className="add-class-page">
+      <header className="add-class-heading">
+        <div className="add-class-heading-icon"><Music2 size={22} /></div>
+        <div>
+          <span>INSTRUCTOR WORKSPACE</span>
+          <h2>Add a new class</h2>
+          <p>Share a new way for students to learn and enjoy music.</p>
+        </div>
+      </header>
+
+      <form className="add-class-form" onSubmit={handleSubmit(onSubmit)}>
+        <div className="add-class-form-title">
+          <div><h3>Class details</h3><p>Fill in the information students will see.</p></div>
+          <span><i /> Required fields</span>
+        </div>
+
+        <div className="add-class-fields">
+          <div className="add-class-field">
+            <label htmlFor="class-name">Class name <b>*</b></label>
+            <input id="class-name" type="text" placeholder="e.g. Beginner Guitar" maxLength={120} {...register("name", { required: "Enter a class name." })} />
+            {errors.name && <small>{errors.name.message}</small>}
           </div>
-          <div className="w-1/2">
-            <label className="label">
-              <span className="label-text font-semibold text-black">
-                Class Image<span className="text-red-700">*</span>
-              </span>
-            </label>
-            <input
-              type="file"
-              {...register("image", { required: true })}
-              class="file-input bg-transparent file-input-bordered w-full max-w-xs"
-            />
+
+          <div className="add-class-field">
+            <label htmlFor="class-image">Class image <b>*</b></label>
+            <div className={`add-class-image-picker${imagePreview ? " has-preview" : ""}`}>
+              {imagePreview ? <img className="add-class-image-preview" src={imagePreview} alt="Selected class preview" /> : <div className="add-class-image-placeholder"><ImagePlus size={21} /><span>Image preview will appear here</span></div>}
+              <div className="add-class-image-details">
+                <strong>{selectedImage?.name || "Choose a class image"}</strong>
+                <span>{selectedImage ? `${(selectedImage.size / 1024 / 1024).toFixed(2)} MB` : "JPG, PNG, or WEBP"}</span>
+              </div>
+              <label className="add-class-image-button" htmlFor="class-image">{selectedImage ? "Change image" : "Select image"}</label>
+              <input className="add-class-image-input" id="class-image" type="file" accept="image/*" aria-label="Select class image" {...register("image", { required: "Choose an image for your class." })} />
+            </div>
+            {errors.image && <small>{errors.image.message}</small>}
+          </div>
+
+          <div className="add-class-field">
+            <label htmlFor="class-instructor">Instructor</label>
+            <input id="class-instructor" type="text" value={user?.displayName || ""} readOnly />
+          </div>
+
+          <div className="add-class-field">
+            <label htmlFor="class-email">Instructor email</label>
+            <input id="class-email" type="email" value={user?.email || ""} readOnly />
+          </div>
+
+          <div className="add-class-field">
+            <label htmlFor="class-seats">Available seats <b>*</b></label>
+            <div className="add-class-input-icon"><Users size={17} /><input id="class-seats" type="number" min="1" step="1" placeholder="e.g. 20" {...register("seats", { required: "Enter the number of available seats.", min: { value: 1, message: "Seats must be at least 1." } })} /></div>
+            {errors.seats && <small>{errors.seats.message}</small>}
+          </div>
+
+          <div className="add-class-field">
+            <label htmlFor="class-price">Price per student <b>*</b></label>
+            <div className="add-class-input-icon"><DollarSign size={17} /><input id="class-price" type="number" min="0" step="0.01" placeholder="e.g. 80" {...register("price", { required: "Enter the class price.", min: { value: 0, message: "Price cannot be negative." } })} /></div>
+            {errors.price && <small>{errors.price.message}</small>}
           </div>
         </div>
 
-        <div>
-          <label className="label">
-            <span className="label-text font-semibold text-black">
-              Instructor Name and Email
-              <span className="text-red-700">(read-only)*</span>
-            </span>
-          </label>
-          <input
-            {...register("instructor")}
-            type="text"
-            defaultValue={user.displayName}
-            readOnly
-            class="input text-black input-bordered w-full bg-white"
-          />
+        <div className="add-class-form-footer">
+          <p>Your class will be available to students after submission.</p>
+          <button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? "Submitting..." : "Submit class"}<span aria-hidden="true">→</span>
+          </button>
         </div>
-        <div className="mt-6">
-          <input
-            {...register("email")}
-            type="email"
-            readOnly
-            defaultValue={user.email}
-            class="input text-black input-bordered w-full bg-white"
-          />
-        </div>
-        <div className="md:flex w-full gap-6">
-          <div className="w-1/2">
-            <label className="label">
-              <span className="label-text font-semibold text-black">
-                Available seats<span className="text-red-700">*</span>
-              </span>
-            </label>
-            <input
-              type="text"
-              placeholder="Available seats"
-              class="input text-black input-bordered w-full bg-white"
-              {...register("seats", { required: true })}
-            />
-          </div>
-          <div className="w-1/2">
-            <label className="label">
-              <span className="label-text font-semibold text-black">
-                Price<span className="text-red-700">*</span>
-              </span>
-            </label>
-            <input
-              type="text"
-              placeholder="Price"
-              class="input text-black input-bordered w-full bg-white"
-              {...register("price", { required: true, maxLength: 120 })}
-            />
-          </div>
-        </div>
-        <button
-          className="btn flex items-center py-4 px-[30px] mt-8 gap-2 text-white"
-          style={{
-            background: "linear-gradient(90deg, rgba(196,82,0,0.7371323529411764) 0%, rgba(255,131,165,0.6194852941176471) 100%)",
-          }}
-        >
-          Add Item<FaMusic></FaMusic>
-        </button>
       </form>
-    </div>
+    </section>
   );
 };
 
