@@ -1,92 +1,117 @@
-import { Link,useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import "./Login.css";
 import { useContext } from "react";
-import SocialLogin from "./SocialLogin";
 import Swal from "sweetalert2";
 import { reload } from "firebase/auth";
 import { AuthContext } from "../../provider/AuthProvider";
+
 const Login = () => {
-  const {login} = useContext(AuthContext)
+  const { login, googleSingIn } = useContext(AuthContext);
   const location = useLocation();
   const navigate = useNavigate();
+  const from = location.state?.from?.pathname || "/";
 
-  const from = location.state?.from?.pathname || '/'
+  const handelToLogin = (event) => {
+    event.preventDefault();
+    const { email, password } = event.target;
 
-  const handelToLogin = event =>{
-    event.preventDefault()
-    const form = event.target;
-    const email = form.email.value;
-    const password = form.password.value;
-    const user = {email, password};
-    console.log(user)
-
-    login(email, password)
-    .then(result =>{
-      const user = result.user;
-      console.log(user)
-      Swal.fire({
-        icon: 'success',
-        title: 'Login Success!!',
-        showConfirmButton: false,
-        timer: 1500
+    login(email.value, password.value)
+      .then((result) => {
+        Swal.fire({
+          icon: "success",
+          title: "Welcome back!",
+          text: "You are now signed in.",
+          showConfirmButton: false,
+          timer: 1500,
+        });
+        navigate(from, { replace: true });
+        reload(result.user);
       })
-      navigate(from, {replace: true})
-      reload()
-    })
-    .catch(error =>console.log(error));
-  }
+      .catch((error) => {
+        Swal.fire({ icon: "error", title: "Could not sign in", text: error.message });
+      });
+  };
+
+  const HandelGoogleSingIn = () => {
+    googleSingIn()
+      .then((res) => {
+        const loggedUser = res.user;
+        const saveUser = {
+          name: loggedUser.displayName,
+          email: loggedUser.email,
+          image: loggedUser.photoURL,
+        };
+        fetch("https://summer-camp-school-server-project-ab-ohi.vercel.app/users", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(saveUser),
+        }).then((response) => response.json());
+        navigate(from, { replace: true });
+        reload(loggedUser);
+      })
+      .catch((error) => {
+        Swal.fire({ icon: "error", title: "Google sign-in failed", text: error.message });
+      });
+  };
+
   return (
-    <div className="md:flex items-end login-bg w-full mb-4">
-      <div className="md:w-1/2  pt-20">
-        <img src="https://i.ibb.co/VmvhF9R/9-2x.png" alt="" />
-      </div>
-      <div className="md:w-1/2 m-auto pt-20">
-        <div className="flex items-center">
+    <main className="login-page">
+      <section className="login-shell">
+        <aside className="login-visual">
+          <div className="login-visual-top">
+            <img src="https://i.ibb.co/pb7sgpd/Artboard-1-2x.png" alt="" />
+            <span>Melody Music Academy</span>
+          </div>
+          <div className="login-visual-copy">
+            <span className="login-eyebrow">FIND YOUR RHYTHM</span>
+            <h1>Make room for the music in you.</h1>
+            <p>Learn, practice, and grow with a community that loves music as much as you do.</p>
+          </div>
           <img
-            className="w-8"
-            src="https://i.ibb.co/pb7sgpd/Artboard-1-2x.png"
-            alt=""
+            className="login-illustration"
+            src="https://i.ibb.co/VmvhF9R/9-2x.png"
+            alt="Illustration of a musician playing guitar"
           />
-          <h1 className="form-heder">Melody Music Academy</h1>
-        </div>
-        <p className="text-[#898D93] mt-2">Welcome, Please login to your account.</p>
-        <SocialLogin></SocialLogin>
-        <div className="divider text-blue-600 w-2/3 m-auto"> login For External User</div>
-        <form onSubmit={handelToLogin}>
-          <div className="form-control">
-            <label className="label">
-              <span className="label-text">Email</span>
-            </label>
-            <input
-            name="email"
-              type="text"
-              placeholder="email"
-              className="input input-bordered"
-            />
+          <span className="login-visual-note">A little practice. A lot of music.</span>
+        </aside>
+
+        <section className="login-form-side">
+          <div className="login-form-wrap">
+            <div className="login-mobile-brand">
+              <img src="https://i.ibb.co/pb7sgpd/Artboard-1-2x.png" alt="" />
+              <span>Melody Music Academy</span>
+            </div>
+            <div className="login-heading">
+              <span className="login-eyebrow">YOUR NEXT CHAPTER STARTS HERE</span>
+              <h2>Welcome back</h2>
+              <p>Sign in to pick up where the music left off.</p>
+            </div>
+
+            <button type="button" onClick={HandelGoogleSingIn} className="login-google">
+              <img src="https://i.ibb.co/hYh0gXW/google-logo-9808.png" alt="" />
+              Continue with Google
+            </button>
+
+            <div className="login-divider"><span>or sign in with email</span></div>
+
+            <form onSubmit={handelToLogin} className="login-form">
+              <label htmlFor="login-email">Email address</label>
+              <input id="login-email" name="email" type="email" placeholder="you@example.com" autoComplete="email" required />
+
+              <div className="login-password-label">
+                <label htmlFor="login-password">Password</label>
+                <span>Secure sign in</span>
+              </div>
+              <input id="login-password" name="password" type="password" placeholder="Enter your password" autoComplete="current-password" required />
+
+              <button type="submit" className="login-submit">Sign in <span aria-hidden="true">→</span></button>
+            </form>
+
+            <p className="login-register">New to Melody? <Link to="/signUp">Create an account</Link></p>
           </div>
-          <div className="form-control">
-            <label className="label">
-              <span className="label-text">Password</span>
-            </label>
-            <input
-            name="password"
-              type="password"
-              placeholder="password"
-              className="input input-bordered"
-            />
-            <label className="label">
-              <a href="#" className="label-text-alt link link-hover">
-                Forgot password?
-              </a>
-            </label>
-          </div>
-          <div className="form-control mt-6">
-            <button className="btn btn-primary">Login</button>
-          </div>
-        </form>
-        <p>create new account <Link to='/signUp'><span className="text-blue-600">Registration Now!!</span></Link></p>
-      </div>
-    </div>
+        </section>
+      </section>
+    </main>
   );
 };
 
