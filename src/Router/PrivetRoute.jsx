@@ -1,4 +1,4 @@
-import { useContext } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { AudioLines } from "lucide-react";
 import { AuthContext } from "../provider/AuthProvider";
@@ -7,8 +7,22 @@ import "./PrivetRoute.css";
 const PrivetRoute = ({ children }) => {
   const { user, loading } = useContext(AuthContext);
   const location = useLocation();
+  const [authTimedOut, setAuthTimedOut] = useState(false);
+
+  useEffect(() => {
+    if (!loading) {
+      setAuthTimedOut(false);
+      return undefined;
+    }
+
+    const timeout = window.setTimeout(() => setAuthTimedOut(true), 5000);
+    return () => window.clearTimeout(timeout);
+  }, [loading]);
 
   if (loading) {
+    if (authTimedOut && !user) {
+      return <Navigate to="/login" state={{ from: location }} replace />;
+    }
     return (
       <main className="private-route-loading" role="status" aria-live="polite">
         <div className="private-loading-card">

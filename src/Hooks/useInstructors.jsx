@@ -15,7 +15,6 @@ const useInstructors = () => {
             authorization: `bearer ${token}`
           }}
         );
-        console.log(user.email)
         return res.json();
       },
     })
@@ -23,9 +22,3 @@ const useInstructors = () => {
 };
 
 export default useInstructors;
-// queryFn: async() =>{
-//     const res = await axiosSecure.get(`/users/instructors/${user?.email}`);
-//     console.log(res.data)
-//     return res.data.instructors;
-
-// }

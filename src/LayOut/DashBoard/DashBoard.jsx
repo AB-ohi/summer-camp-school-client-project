@@ -24,6 +24,7 @@ const Dashboard = () => {
   const [isInstructor] = useInstructors();
   const { user, logOut } = useContext(AuthContext);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  console.log(user)
 
   const handleLogout = () => {
     logOut()
